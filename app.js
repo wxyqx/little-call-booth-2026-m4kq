@@ -41,8 +41,9 @@
   let renderHangupCopy = () => {};
 
   /* ------------------------------------------------------------------------
-     A tiny, intentionally sleepy music-box synthesized with Web Audio.
-     Nothing plays until the visitor presses the sound button.
+     A sleepy music-box synthesized with Web Audio. The birthday edition opens
+     with a music-box "Happy Birthday", then settles into the original
+     lullaby — unchanged — on repeat.
      ------------------------------------------------------------------------ */
   class CallAudio {
     constructor() {
@@ -65,8 +66,24 @@
         ["C3", "G3", "E4"], ["E2", "B2", "G3"], ["A2", "E3", "C4"], ["C3", "G3", "E4"],
         ["C3", "G3", "E4"], ["G2", "D3", "B3"], ["F2", "C3", "A3"], ["C3", "G3", "E4"]
       ];
+      // "Happy Birthday" in C, written as [beat, note, beats held]. It plays once
+      // at the very beginning; the original 32-step lullaby then takes over.
+      this.birthdayNotes = [
+        [0, "G4", 0.75], [0.75, "G4", 0.25], [1, "A4", 1], [2, "G4", 1], [3, "C5", 1], [4, "B4", 2],
+        [6, "G4", 0.75], [6.75, "G4", 0.25], [7, "A4", 1], [8, "G4", 1], [9, "D5", 1], [10, "C5", 2],
+        [12, "G4", 0.75], [12.75, "G4", 0.25], [13, "G5", 1], [14, "E5", 1], [15, "C5", 1], [16, "D5", 1], [17, "C5", 2],
+        [19, "F5", 0.75], [19.75, "F5", 0.25], [20, "E5", 1], [21, "C5", 1], [22, "D5", 1], [23, "C5", 2]
+      ];
+      this.birthdayChords = [
+        ["C3", "G3", "E4"], ["G2", "D3", "B3"], ["C3", "G3", "E4"], ["G2", "D3", "B3"],
+        ["C3", "G3", "E4"], ["C3", "G3", "E4"], ["F2", "C3", "A3"], ["C3", "G3", "E4"], ["C3", "G3", "E4"]
+      ];
+      this.birthdayRoots = ["C3", "G2", "C3", "G2", "C3", "C3", "F2", "C3", "C3"];
+      this.introTick = 0;
+      this.introLength = 102; // 25.5 beats, scheduled in quarter-beat ticks
+      this.inIntro = false;
       this.freqs = {
-        E2: 82.41, G2: 98.0, A2: 110.0, B2: 123.47,
+        E2: 82.41, F2: 87.31, G2: 98.0, A2: 110.0, B2: 123.47,
         C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.0, A3: 220.0, B3: 246.94,
         C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, B4: 493.88,
         C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.0, B5: 987.77,
@@ -121,6 +138,8 @@
 
       this.step = 0;
       this.nextTime = now + 0.14;
+      this.introTick = 0;
+      this.inIntro = true;
       this.schedule();
       this.timer = window.setInterval(() => this.schedule(), 90);
     }
@@ -144,6 +163,18 @@
       while (this.nextTime < horizon) {
         const step = this.step;
         const time = this.nextTime;
+
+        if (this.inIntro) {
+          this.scheduleBirthdayTick(this.introTick, time);
+          this.introTick += 1;
+          if (this.introTick >= this.introLength) {
+            this.inIntro = false;
+            this.step = 0;
+          }
+          this.nextTime += this.stepDur * 0.25;
+          continue;
+        }
+
         const noteName = this.melody[step];
 
         if (noteName) {
@@ -163,6 +194,27 @@
         this.step = (step + 1) % this.melody.length;
         this.nextTime += this.stepDur;
       }
+    }
+
+    scheduleBirthdayTick(tick, time) {
+      const beat = tick * 0.25;
+      this.birthdayNotes.forEach(([noteBeat, noteName, beats]) => {
+        if (Math.abs(noteBeat - beat) > 0.001) return;
+        const frequency = this.freqs[noteName];
+        if (!frequency) return;
+        const decay = Math.min(1.9, 0.85 + beats * 0.55);
+        this.tone(frequency, time, 0.064, 0.02, decay, "triangle", this.bus);
+        this.tone(frequency * 2, time, 0.011, 0.022, 0.95, "sine", this.bus);
+      });
+      const bar = beat / 3;
+      if (Math.abs(bar - Math.round(bar)) > 0.001) return;
+      const barIndex = Math.round(bar);
+      const chord = this.birthdayChords[barIndex];
+      if (!chord) return;
+      chord.forEach((name, index) => {
+        this.tone(this.freqs[name], time + index * 0.03, 0.014, 0.5, 2.8, "sine", this.bus);
+      });
+      this.tone(this.freqs[this.birthdayRoots[barIndex]], time, 0.032, 0.15, 2.4, "sine", this.bus);
     }
 
     tone(frequency, time, peak, attack, decay, type = "sine", destination = null) {
@@ -261,52 +313,97 @@
   }
 
   /* ------------------------------------------------------------------------
-     Sound toggle
+     Sound: birthday lullaby with autostart on the first real gesture
      ------------------------------------------------------------------------ */
   const soundButton = $("#soundToggle");
   const soundLabel = soundButton ? $(".sound-toggle__label", soundButton) : null;
+  const birthdayMusicButton = $("#birthdayMusicBtn");
   let soundOn = false;
+  let soundPending = false;
   let soundNoticeTimer = null;
 
   const renderSoundUI = () => {
-    if (!soundButton) return;
     const sound = copy().sound;
-    soundButton.classList.toggle("is-on", soundOn);
-    soundButton.setAttribute("aria-pressed", soundOn ? "true" : "false");
-    soundButton.setAttribute("aria-label", soundOn ? sound.ariaOn : sound.ariaOff);
-    if (soundLabel) soundLabel.textContent = soundOn ? sound.labelOn : sound.labelOff;
+    if (soundButton) {
+      soundButton.classList.toggle("is-on", soundOn);
+      soundButton.setAttribute("aria-pressed", soundOn ? "true" : "false");
+      soundButton.setAttribute("aria-label", soundOn ? sound.ariaOn : sound.ariaOff);
+      if (soundLabel) soundLabel.textContent = soundOn ? sound.labelOn : sound.labelOff;
+    }
+    if (birthdayMusicButton) {
+      birthdayMusicButton.classList.toggle("is-playing", soundOn);
+      birthdayMusicButton.setAttribute("aria-pressed", soundOn ? "true" : "false");
+      birthdayMusicButton.setAttribute("aria-label", soundOn ? sound.ariaOn : sound.ariaOff);
+    }
   };
 
-  if (soundButton) {
-    soundButton.addEventListener("click", async () => {
-      if (soundOn) {
-        callAudio.stop();
-        soundOn = false;
-        renderSoundUI();
-        return;
-      }
-      try {
-        await callAudio.start();
-        soundOn = true;
-        if (soundNoticeTimer) window.clearTimeout(soundNoticeTimer);
-        renderSoundUI();
-      } catch (error) {
-        soundOn = false;
-        callAudio.stop();
-        renderSoundUI();
-        if (soundLabel) soundLabel.textContent = copy().sound.unavailable;
-        if (soundNoticeTimer) window.clearTimeout(soundNoticeTimer);
-        soundNoticeTimer = window.setTimeout(() => {
-          if (!soundOn) renderSoundUI();
-        }, 2200);
-      }
-    });
-  }
+  const startSound = async () => {
+    if (soundOn || soundPending) return;
+    soundPending = true;
+    try {
+      await callAudio.start();
+      soundPending = false;
+      soundOn = true;
+      if (soundNoticeTimer) window.clearTimeout(soundNoticeTimer);
+      renderSoundUI();
+    } catch (error) {
+      soundPending = false;
+      soundOn = false;
+      callAudio.stop();
+      renderSoundUI();
+      if (soundLabel) soundLabel.textContent = copy().sound.unavailable;
+      if (soundNoticeTimer) window.clearTimeout(soundNoticeTimer);
+      soundNoticeTimer = window.setTimeout(() => {
+        if (!soundOn) renderSoundUI();
+      }, 2600);
+    }
+  };
+
+  const stopSound = () => {
+    callAudio.stop();
+    soundOn = false;
+    renderSoundUI();
+  };
+
+  const toggleSound = () => {
+    if (soundPending) return;
+    if (soundOn) stopSound();
+    else void startSound();
+  };
+
+  if (soundButton) soundButton.addEventListener("click", toggleSound);
+  if (birthdayMusicButton) birthdayMusicButton.addEventListener("click", toggleSound);
+
+  let soundAutostartArmed = true;
+  const isAudioButton = (target) => target instanceof Element && !!target.closest("#soundToggle, #birthdayMusicBtn");
+  const detachSoundAutostart = () => {
+    if (!soundAutostartArmed) return;
+    soundAutostartArmed = false;
+    document.removeEventListener("pointerdown", handleFirstSoundPointer, true);
+    document.removeEventListener("keydown", handleFirstSoundKey, true);
+  };
+  const handleFirstSoundPointer = (event) => {
+    detachSoundAutostart();
+    if (isAudioButton(event.target)) return;
+    if (!soundOn && !soundPending) void startSound();
+  };
+  const handleFirstSoundKey = (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    detachSoundAutostart();
+    if (isAudioButton(event.target)) return;
+    if (!soundOn && !soundPending) void startSound();
+  };
+  // Browsers only allow audio after a gesture. The first tap / Enter / Space
+  // starts the birthday music; clicking a music control is left to its own toggle.
+  document.addEventListener("pointerdown", handleFirstSoundPointer, { capture: true, passive: true });
+  document.addEventListener("keydown", handleFirstSoundKey, true);
+
   window.addEventListener("pagehide", () => callAudio.stop());
   window.addEventListener("pageshow", (event) => {
     if (!event.persisted) return;
     callAudio.stop();
     soundOn = false;
+    soundPending = false;
     renderSoundUI();
   });
 

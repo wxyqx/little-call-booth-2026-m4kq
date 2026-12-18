@@ -46,8 +46,8 @@ window.BABYY_I18N = {
       sound: {
         labelOn: "Sound Off",
         labelOff: "Sound On",
-        ariaOn: "Turn off background music and touch tones",
-        ariaOff: "Turn on background music and touch tones",
+        ariaOn: "Pause the birthday lullaby",
+        ariaOff: "Play the birthday lullaby",
         unavailable: "Sound unavailable"
       },
       lang: {
@@ -131,8 +131,8 @@ window.BABYY_I18N = {
       sound: {
         labelOn: "关闭声音",
         labelOff: "开启声音",
-        ariaOn: "关闭背景音乐和按键音",
-        ariaOff: "开启背景音乐和按键音",
+        ariaOn: "暂停生日摇篮曲",
+        ariaOff: "播放生日摇篮曲",
         unavailable: "声音不可用"
       },
       lang: {
@@ -225,9 +225,11 @@ window.BABYY_I18N = {
     "nav.boarding": "明年见",
 
     "birthday.eyebrow": `<span class="eyebrow__no">19</span> 生日特别篇 <span class="eyebrow__line"></span>`,
-    "birthday.title": `生日快乐，<span class="hand">Babyy</span>。`,
+    "birthday.title": `生日快乐，<span class="birthday__name"><span class="hand">Babyy</span>。</span>`,
     "birthday.lead": "今天全世界都亮了一点，因为这一天有了你。许个愿吧——我在这头替你守着电话。",
     "birthday.hint": "三根蜡烛，一个愿望，和一个跨越很远很远的拥抱。",
+    "birthday.music.title": "生日摇篮曲",
+    "birthday.music.sub": "先是一小段生日快乐，再回到我们原来的安眠曲。",
     "birthday.wishNote": "愿望已经许好了。如果想把它寄给夏雨，就写下来吧——我会把它折进一封只给他的小信里。",
     "birthday.art.title": "一只插着三根蜡烛的生日蛋糕，旁边是气球，还有戴着派对帽的小鸡和小熊。",
     "birthday.art.desc": "小鸡和小熊围着一个双层蛋糕，为 Babyy 庆祝生日。蜡烛已经点亮，等着一个愿望。",

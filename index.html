@@ -152,7 +152,7 @@
         <span class="lang-toggle__sep" aria-hidden="true">/</span>
         <span class="lang-toggle__opt lang-toggle__opt--zh" lang="zh-CN">中文</span>
       </button>
-      <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" aria-label="Turn on background music and touch tones">
+      <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" aria-label="Play the birthday lullaby">
         <span class="sound-toggle__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="sound-toggle__label">Sound On</span>
       </button>
@@ -396,6 +396,19 @@
           <p class="eyebrow" data-i18n="birthday.eyebrow"><span class="eyebrow__no">19</span> A LITTLE BIRTHDAY CHAPTER <span class="eyebrow__line"></span></p>
           <h2 class="birthday__title" id="birthdayTitle" data-i18n="birthday.title">Happy birthday, <span class="hand">Babyy</span>.</h2>
           <p class="birthday__lead" data-i18n="birthday.lead">Today the whole world gets a little brighter, because it's the day you were born. Make a wish — I'll keep the line open while you do.</p>
+          <button class="birthday-music" id="birthdayMusicBtn" type="button" aria-pressed="false" aria-label="Play the birthday lullaby">
+            <span class="birthday-music__disc" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="6.1" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".55"/><circle cx="12" cy="12" r="3.1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="#F6CA61"/></svg>
+            </span>
+            <span class="birthday-music__body">
+              <span class="birthday-music__title" data-i18n="birthday.music.title">Birthday Lullaby</span>
+              <span class="birthday-music__sub" data-i18n="birthday.music.sub">A little Happy Birthday, then our original sleepy song.</span>
+            </span>
+            <span class="birthday-music__indicator" aria-hidden="true">
+              <svg class="birthday-music__play" viewBox="0 0 24 24"><path d="M8.5 5.5v13l10.5-6.5Z"/></svg>
+              <span class="birthday-music__eq"><i></i><i></i><i></i><i></i></span>
+            </span>
+          </button>
           <div class="birthday__actions">
             <button class="wish-btn" id="wishBtn" type="button" aria-controls="wishNote wishMaker" aria-expanded="false" aria-label="Blow out the candles and make a wish">
               <svg class="icon" aria-hidden="true"><use href="#icon-spark"></use></svg>

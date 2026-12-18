@@ -2943,6 +2943,7 @@ html[data-lang="en"] .love-letter__sign {
   letter-spacing: 0;
   transform: rotate(-3deg);
 }
+.birthday__name { display: inline-block; white-space: nowrap; }
 .birthday__lead {
   max-width: 540px;
   margin: 22px 0 0;
@@ -4074,4 +4075,103 @@ html[data-lang="en"] .wish-arrival__text {
   html[data-lang="en"] .wish-arrival__text { font-size: 1.45rem; }
   .wish-arrival__keep, .wish-open { min-height: 50px; padding: 12px 19px; font-size: .93rem; }
   .wish-again { right: 12px; bottom: 12px; padding: 8px 12px; font-size: .72rem; }
+}
+
+/* ==========================================================================
+   Birthday Lullaby player (the birthday song lives in the birthday chapter)
+   ========================================================================== */
+
+.birthday-music {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 480px;
+  margin-top: 18px;
+  padding: 9px 13px 9px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: #243452;
+  color: #FFF4E1;
+  box-shadow: 4px 5px 0 rgba(60, 42, 50, .55);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: transform .2s var(--ease-out), box-shadow .2s var(--ease-out), background .2s ease;
+}
+.birthday-music:hover { background: #2B3D60; transform: translate(-1px, -1px); box-shadow: 6px 7px 0 rgba(60, 42, 50, .55); }
+.birthday-music:active { transform: translate(1px, 1px); box-shadow: 2px 3px 0 rgba(60, 42, 50, .55); }
+.birthday-music:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.birthday-music + .birthday__actions { margin-top: 16px; }
+.birthday-music__disc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 2px solid #0D172C;
+  border-radius: 50%;
+  background: var(--butter);
+  color: #243452;
+  box-shadow: inset 0 0 0 4px rgba(60, 42, 50, .13);
+}
+.birthday-music__disc svg { width: 30px; height: 30px; display: block; }
+.birthday-music.is-playing .birthday-music__disc { animation: lullabyDisc 7s linear infinite; }
+.birthday-music__body { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.birthday-music__title {
+  color: #FFF4E1;
+  font-family: var(--font-body);
+  font-size: .95rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: .01em;
+}
+html[data-lang="en"] .birthday-music__title {
+  font-family: var(--font-display);
+  font-size: 1.13rem;
+  font-weight: 400;
+  letter-spacing: .005em;
+}
+.birthday-music__sub {
+  color: rgba(255, 244, 225, .72);
+  font-size: .68rem;
+  line-height: 1.45;
+}
+.birthday-music__indicator {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  color: #F8D982;
+}
+.birthday-music__play { display: block; width: 25px; height: 25px; margin-left: 3px; fill: currentColor; }
+.birthday-music__eq { display: none; align-items: flex-end; justify-content: center; gap: 3px; height: 20px; }
+.birthday-music__eq i {
+  display: block;
+  width: 3px;
+  height: 12px;
+  border-radius: 3px;
+  background: #F8D982;
+  transform-origin: center bottom;
+  animation: lullabyBars .9s ease-in-out infinite alternate;
+}
+.birthday-music__eq i:nth-child(2) { height: 18px; animation-delay: -.32s; }
+.birthday-music__eq i:nth-child(3) { height: 9px; animation-delay: -.55s; }
+.birthday-music__eq i:nth-child(4) { height: 15px; animation-delay: -.18s; }
+.birthday-music.is-playing .birthday-music__play { display: none; }
+.birthday-music.is-playing .birthday-music__eq { display: flex; }
+
+@keyframes lullabyDisc { to { transform: rotate(360deg); } }
+@keyframes lullabyBars {
+  from { transform: scaleY(.38); opacity: .7; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+@media (max-width: 720px) {
+  .birthday-music { gap: 10px; margin-top: 15px; padding: 8px 11px 8px 8px; }
+  .birthday-music__disc { width: 40px; height: 40px; }
+  .birthday-music__disc svg { width: 27px; height: 27px; }
+  html[data-lang="en"] .birthday-music__title { font-size: 1.03rem; }
+  .birthday-music__sub { font-size: .66rem; }
 }
